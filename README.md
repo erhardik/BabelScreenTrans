@@ -118,7 +118,7 @@ This project is licensed under the **MIT License** - see [LICENSE](LICENSE) for 
 
 ## 📬 **CONTACT & SOCIAL**
 
-- **Founder**: [Your Name] - Passionate about breaking language barriers
+- **Founder**: Hardik S. - Passionate about breaking language barriers
 - **Email**: hello@babelscreen.ai
 - **Twitter**: @BabelScreenAI
 - **Discord**: discord.gg/babelscreen
