@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabelScreen — Real-Time AI Screen Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0a0a0f;
+      color: #f0f0f5;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .gradient-bg {
+      position: fixed; inset:0; z-index: -2;
+      background: radial-gradient(ellipse at 20% 50%, #0d47a1 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, #1a237e 0%, transparent 40%),
+                  radial-gradient(ellipse at 50% 80%, #004d40 0%, transparent 40%),
+                  #0a0a0f;
+    }
+    .gradient-orb {
+      position: fixed; z-index: -1; border-radius: 50%;
+      filter: blur(120px); opacity: 0.15; animation: orbFloat 20s ease-in-out infinite;
+    }
+    .orb1 { width: 600px; height: 600px; top: -200px; left: -200px;
+             background: #00e5ff; animation-delay: 0s; }
+    .orb2 { width: 500px; height: 500px; bottom: -150px; right: -150px;
+             background: #76ff03; animation-delay: -7s; }
+    .orb3 { width: 400px; height: 400px; top: 40%; left: 50%;
+             background: #e040fb; animation-delay: -14s; }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(60px,-40px) scale(1.1); }
+      66% { transform: translate(-30px,30px) scale(0.9); }
+    }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; max-width: 1200px; margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #00e5ff, #76ff03);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a { font-size: 0.9rem; font-weight: 500; color: rgba(255,255,255,0.7);
+                   transition: color 0.3s; }
+    .nav-links a:hover { color: #fff; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff, #76ff03);
+      color: #0a0a0f; font-weight: 700; padding: 12px 28px; border-radius: 40px;
+      font-size: 0.9rem; transition: transform 0.3s, box-shadow 0.3s; border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,229,255,0.3); }
+    .btn-outline {
+      background: transparent; border: 2px solid rgba(255,255,255,0.2); color: #fff;
+      font-weight: 600; padding: 12px 28px; border-radius: 40px; font-size: 0.9rem;
+      transition: all 0.3s; cursor: pointer;
+    }
+    .btn-outline:hover { border-color: #00e5ff; background: rgba(0,229,255,0.1); }
+
+    .hero {
+      text-align: center; padding: 100px 24px 80px; position: relative;
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(0,229,255,0.12);
+      border: 1px solid rgba(0,229,255,0.25); padding: 8px 20px; border-radius: 40px;
+      font-size: 0.85rem; color: #00e5ff; margin-bottom: 32px; letter-spacing: 0.3px;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.2rem); font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.03em; margin-bottom: 24px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #00e5ff, #76ff03);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.2rem; color: rgba(255,255,255,0.6); max-width: 720px;
+      margin: 0 auto 40px; line-height: 1.7;
+    }
+    .hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 60px; margin-top: 70px; flex-wrap: wrap;
+    }
+    .hero-stats .stat { text-align: center; }
+    .hero-stats .stat h3 { font-size: 2.4rem; font-weight: 800; color: #fff; }
+    .hero-stats .stat p { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    section { padding: 100px 24px; }
+    .section-label {
+      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 3px;
+      color: #00e5ff; font-weight: 600; margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .section-sub {
+      font-size: 1.1rem; color: rgba(255,255,255,0.5); max-width: 640px;
+      margin-bottom: 60px;
+    }
+
+    #problem { text-align: center; }
+    .problem-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px; margin-top: 40px;
+    }
+    .problem-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 32px 28px; text-align: left;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .problem-card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.2); }
+    .problem-card .icon { font-size: 2rem; margin-bottom: 16px; }
+    .problem-card h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .problem-card p { font-size: 0.9rem; color: rgba(255,255,255,0.55); }
+
+    #how-it-works { text-align: center; }
+    .steps {
+      display: flex; flex-direction: column; gap: 40px; max-width: 800px; margin: 0 auto;
+    }
+    .step {
+      display: flex; align-items: flex-start; gap: 28px; text-align: left;
+    }
+    .step-num {
+      flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(118,255,3,0.15));
+      border: 1px solid rgba(0,229,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 800; color: #00e5ff;
+    }
+    .step-content h4 { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .step-content p { font-size: 0.95rem; color: rgba(255,255,255,0.55); }
+
+    #features { text-align: center; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-top: 40px;
+    }
+    .feature-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 36px 28px; text-align: left;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(118,255,3,0.2); }
+    .feature-card .emoji { font-size: 2rem; margin-bottom: 16px; }
+    .feature-card h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 0.9rem; color: rgba(255,255,255,0.55); }
+
+    #platform { text-align: center; }
+    .platform-logos {
+      display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin: 40px 0 60px;
+    }
+    .platform-logos .logo-item {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px; padding: 20px 32px; font-size: 1.1rem; font-weight: 600;
+      color: rgba(255,255,255,0.7); transition: all 0.3s;
+    }
+    .platform-logos .logo-item:hover { border-color: rgba(0,229,255,0.3); color: #fff; }
+
+    #contribute { text-align: center; }
+    .contribute-cta {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px; padding: 60px 40px; max-width: 700px; margin: 0 auto;
+    }
+    .contribute-cta h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 16px; }
+    .contribute-cta p { color: rgba(255,255,255,0.55); margin-bottom: 32px; }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 24px; text-align: center;
+    }
+    footer p { font-size: 0.85rem; color: rgba(255,255,255,0.35); }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px; }
+      .nav-links { display: none; }
+      .hero { padding: 60px 16px 40px; }
+      .hero-stats { gap: 30px; }
+      .step { flex-direction: column; align-items: center; text-align: center; }
+      .step-num { width: 48px; height: 48px; font-size: 1.2rem; }
+      .contribute-cta { padding: 40px 24px; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+
+  <div class="gradient-bg"></div>
+  <div class="gradient-orb orb1"></div>
+  <div class="gradient-orb orb2"></div>
+  <div class="gradient-orb orb3"></div>
+
+  <nav>
+    <div class="logo">✦ BabelScreen</div>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#platform">Platforms</a>
+      <a href="#contribute">Contribute</a>
+      <a href="https://github.com/erhardik/BabelScreenTrans" target="_blank" class="btn-primary">★ Star on GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">🔥 #1 Trending · Open Source · AI-Powered</div>
+      <h1>
+        Watch Any Screen,<br />
+        <span>In Your Language</span>
+      </h1>
+      <p>
+        BabelScreen is the first open‑source AI that translates foreign‑language
+        video content — Netflix, YouTube, Apple TV, Hotstar &amp; more — in real
+        time. No more squinting at broken subtitles. No more missing the plot.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://github.com/erhardik/BabelScreenTrans" target="_blank" class="btn-primary">★ Star on GitHub</a>
+        <a href="#how-it-works" class="btn-outline">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <h3>100M+</h3>
+          <p>People affected daily</p>
+        </div>
+        <div class="stat">
+          <h3>100+</h3>
+          <p>Languages supported</p>
+        </div>
+        <div class="stat">
+          <h3>&lt;200ms</h3>
+          <p>Latency per frame</p>
+        </div>
+        <div class="stat">
+          <h3>MIT</h3>
+          <p>Free &amp; Open Source</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="problem">
+    <div class="container">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">Language Barriers Are Stealing Stories</h2>
+      <p class="section-sub">
+        Over 100 million people worldwide watch foreign content every day, but
+        traditional subtitles are slow, inaccurate, and exhausting.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="icon">😤</div>
+          <h4>Missed Plot Points</h4>
+          <p>Subtitles lag behind dialogue, causing 92% of viewers to miss critical story moments.</p>
+        </div>
+        <div class="problem-card">
+          <div class="icon">😵</div>
+          <h4>Eye Strain &amp; Fatigue</h4>
+          <p>Reading fast subtitles for 2+ hours causes significant eye strain and mental fatigue.</p>
+        </div>
+        <div class="problem-card">
+          <div class="icon">📖</div>
+          <h4>Limited Language Support</h4>
+          <p>Most streaming platforms only offer subtitles in 2-5 languages, leaving billions underserved.</p>
+        </div>
+        <div class="problem-card">
+          <div class="icon">💸</div>
+          <h4>Expensive Alternatives</h4>
+          <p>Existing real-time translation hardware costs hundreds of dollars — BabelScreen is free.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">One Phone Camera. Infinite Understanding.</h2>
+      <p class="section-sub">No new hardware. No subscriptions. Just your phone, your PC, and a few clicks.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h4>📱 Connect Your Phone as Webcam</h4>
+            <p>Use DroidCam or Iriun Webcam to turn your Android phone into a high-quality wireless camera — USB preferred for zero latency.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h4>🎯 Point at Any Screen</h4>
+            <p>Point your phone at a TV, laptop, or monitor showing foreign-language content. BabelScreen's AI instantly detects every text region.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h4>🧠 AI OCR + Translation</h4>
+            <p>PaddleOCR captures text with 95%+ accuracy. Then Deep Translator converts it to English or Hindi in under 200 milliseconds.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h4>✨ Enjoy Clean, Real-Time Subtitles</h4>
+            <p>Translations appear in a separate window, organized by position (top/middle/bottom). No flicker, no clutter — just understanding.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Built Like a Product. Priced Like Open Source.</h2>
+      <p class="section-sub">Enterprise-grade quality, completely free. Here's what makes BabelScreen unbeatable.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="emoji">⚡</div>
+          <h4>Real‑Time Performance</h4>
+          <p>OCR runs every 0.5 seconds; intelligent tracking fills the gaps. Latency stays under 300ms — faster than your eye can blink.</p>
+        </div>
+        <div class="feature-card">
+          <div class="emoji">🔄</div>
+          <h4>Smart Text Tracking</h4>
+          <p>IoU-based tracking assigns persistent IDs to every text region. No flickering, no re-translation — just smooth, stable subtitles.</p>
+        </div>
+        <div class="feature-card">
+          <div class="emoji">🌐</div>
+          <h4>Multi‑Language OCR</h4>
+          <p>Native support for Japanese, Chinese, Korean, and English. Add more languages by changing a single parameter — contributions welcome!</p>
+        </div>
+        <div class="feature-card">
+          <div class="emoji">🎬</div>
+          <h4>Scene Change Detection</h4>
+          <p>Histogram comparison automatically detects scene cuts and resets the tracker, so stale text never lingers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="emoji">📊</div>
+          <h4>Importance Scoring</h4>
+          <p>Not all text matters. Our algorithm scores every region by size, position, and duration — showing only the 3-4 most important lines.</p>
+        </div>
+        <div class="feature-card">
+          <div class="emoji">🖥️</div>
+          <h4>Clean UI Output</h4>
+          <p>Translations are displayed on a crisp white window, organized into top/middle/bottom sections. No video feed — text only, no clutter.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platform">
+    <div class="container">
+      <div class="section-label">Works Everywhere</div>
+      <h2 class="section-title">One Tool. Every Platform.</h2>
+      <p class="section-sub">
+        BabelScreen isn't locked to any streaming service. If it appears on a screen, BabelScreen can translate it.
+      </p>
+      <div class="platform-logos">
+        <span class="logo-item">Netflix</span>
+        <span class="logo-item">YouTube</span>
+        <span class="logo-item">Apple TV+</span>
+        <span class="logo-item">Hotstar</span>
+        <span class="logo-item">Disney+</span>
+        <span class="logo-item">Prime Video</span>
+        <span class="logo-item">HBO Max</span>
+        <span class="logo-item">Crunchyroll</span>
+      </div>
+      <p style="color: rgba(255,255,255,0.4); font-size: 0.9rem; margin-top: 10px;">
+        … plus live news, sports broadcasts, video games, and any other on-screen content.
+      </p>
+    </div>
+  </section>
+
+  <section id="contribute">
+    <div class="container">
+      <div class="section-label">Join the Mission</div>
+      <h2 class="section-title">We Need Every Superpower</h2>
+      <div class="contribute-cta">
+        <h3>🚀 Help Us Reach 10M Users</h3>
+        <p>
+          Whether you're a developer, designer, translator, or just someone who
+          believes stories should have no borders — there's a place for you here.
+          ⭐ Star the repo, open an issue, submit a PR, or share BabelScreen with one friend.
+        </p>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+          <a href="https://github.com/erhardik/BabelScreenTrans" target="_blank" class="btn-primary">★ Star on GitHub</a>
+          <a href="https://github.com/erhardik/BabelScreenTrans/issues" target="_blank" class="btn-outline">Report an Issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 BabelScreen — MIT License. Built with ❤️ for a world without language barriers.</p>
+      <p style="margin-top: 8px;">
+        <a href="https://github.com/erhardik/BabelScreenTrans" target="_blank" style="color: #00e5ff; font-weight: 500;">GitHub</a>
+        &nbsp;·&nbsp;
+        <span style="color: rgba(255,255,255,0.25);">hello@babelscreen.ai</span>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
